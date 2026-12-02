@@ -1,9 +1,12 @@
 {
   ".": {
     "values": [
+      "GwenInspectorError",
+      "InspectorErrorCodes",
       "InspectorPlugin"
     ],
     "types": [
+      "InspectorErrorCode",
       "InspectorOptions"
     ]
   },
