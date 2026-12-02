@@ -3,12 +3,15 @@ import type {
   GwenIntrospection,
   GwenIntrospectionEntityPage,
   GwenIntrospectionPageRequest,
+  GwenIntrospectionSnapshot,
 } from "@gwenjs/schema";
 import { expect } from "vitest";
 
 /** Every call a wrapped source received. */
 export interface Calls {
   revisions: number;
+  snapshot: number;
+  hooks: number;
   entities: GwenIntrospectionPageRequest[];
 }
 
@@ -25,12 +28,20 @@ export function observe(
   override: Partial<GwenIntrospection> = {},
 ): { calls: Calls; source: GwenIntrospection } {
   const real: GwenIntrospection = { ...serviceOf(engine), ...override };
-  const calls: Calls = { revisions: 0, entities: [] };
+  const calls: Calls = { revisions: 0, snapshot: 0, hooks: 0, entities: [] };
   const source: GwenIntrospection = {
     ...real,
     revisions: () => {
       calls.revisions += 1;
       return real.revisions();
+    },
+    snapshot: () => {
+      calls.snapshot += 1;
+      return real.snapshot();
+    },
+    hooks: () => {
+      calls.hooks += 1;
+      return real.hooks();
     },
     entities: (page) => {
       calls.entities.push({ ...page });
@@ -39,6 +50,14 @@ export function observe(
   };
   engine.provide("introspection", source);
   return { calls, source };
+}
+
+/** The real snapshot with some fields replaced. */
+export function snapshotWith(
+  real: GwenIntrospection,
+  fields: Partial<GwenIntrospectionSnapshot>,
+): GwenIntrospectionSnapshot {
+  return { ...real.snapshot(), ...fields };
 }
 
 /** An entity page the engine cannot produce on demand. */

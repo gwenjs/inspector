@@ -2,9 +2,17 @@ import { describe, expect, it } from "vitest";
 import { readText } from "./support/repo.js";
 
 describe.each([
-  { lang: "en", api: "docs/api/index.md" },
-  { lang: "fr", api: "docs/fr/api/index.md" },
-])("api page ($lang)", ({ api }) => {
+  {
+    lang: "en",
+    api: "docs/api/index.md",
+    sections: ["scene stack", "systems", "plugins", "services", "hook listener", "debug: true"],
+  },
+  {
+    lang: "fr",
+    api: "docs/fr/api/index.md",
+    sections: ["pile de scènes", "systèmes", "plugins", "services", "écouteurs", "debug: true"],
+  },
+])("api page ($lang)", ({ api, sections }) => {
   it("documents every public symbol under its own heading", () => {
     const text = readText(api);
     for (const symbol of ["InspectorPlugin", "InspectorErrorCodes", "GwenInspectorError"]) {
@@ -33,6 +41,11 @@ describe.each([
     for (const name of ["shadow", "pollMs", "`revisions()`", "INSPECTOR:READ_FAILED"]) {
       expect(text, name).toContain(name);
     }
+  });
+
+  it("names the sections the panel lists", () => {
+    const text = readText(api);
+    for (const name of sections) expect(text, name).toContain(name);
   });
 });
 
