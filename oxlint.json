@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "rules": {
+    "no-unused-vars": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "eqeqeq": "error",
+    "no-console": "warn",
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+    "typescript/no-non-null-assertion": "error",
+    "typescript/ban-ts-comment": [
+      "error",
+      { "ts-ignore": true, "ts-expect-error": "allow-with-description" }
+    ]
+  },
+  "env": { "browser": true, "node": true },
+  "ignorePatterns": ["dist/**", "node_modules/**", "**/*.d.ts"],
+  "overrides": [
+    {
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@gwenjs/core",
+                  "@gwenjs/core/*",
+                  "@gwenjs/renderer-core",
+                  "@gwenjs/renderer-core/*",
+                  "@gwenjs/camera-core",
+                  "@gwenjs/camera-core/*"
+                ],
+                "message": "@gwenjs/inspector depends on @gwenjs/schema and @gwenjs/kit only. Read the engine through the introspection service."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["tests/**", "**/*.test.ts", "vitest*.config.ts"],
+      "rules": {
+        "typescript/no-explicit-any": "off",
+        "typescript/consistent-type-assertions": "off",
+        "typescript/no-non-null-assertion": "off",
+        "typescript/ban-ts-comment": "off"
+      }
+    }
+  ]
+}
