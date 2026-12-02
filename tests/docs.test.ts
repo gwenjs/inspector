@@ -26,4 +26,23 @@ describe.each([
       expect(text, name).toContain(name);
     }
   });
+
+  it("describes the panel: toggle, paging, polling and READ_FAILED", () => {
+    const text = readText(api);
+    expect(text).toMatch(/^### (Panel|Panneau)$/m);
+    for (const name of ["shadow", "pollMs", "`revisions()`", "INSPECTOR:READ_FAILED"]) {
+      expect(text, name).toContain(name);
+    }
+  });
+});
+
+describe.each([
+  { lang: "en", page: "docs/api/errors.md" },
+  { lang: "fr", page: "docs/fr/api/errors.md" },
+])("errors page READ_FAILED ($lang)", ({ page }) => {
+  it("says the panel raises it, not that it is reserved", () => {
+    const text = readText(page);
+    expect(text).not.toMatch(/reserved|réservé/);
+    expect(text).toContain("engine.logger");
+  });
 });
