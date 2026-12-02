@@ -1,13 +1,19 @@
 import type { GwenEngine } from "@gwenjs/core";
 import { createEngine } from "@gwenjs/core/node";
-import { createRealEngine, type RealEngineHandle } from "@gwenjs/core/testing";
+import {
+  createRealEngine,
+  type CreateRealEngineOptions,
+  type RealEngineHandle,
+} from "@gwenjs/core/testing";
 
 const handles: RealEngineHandle[] = [];
 const engines: GwenEngine[] = [];
 
 /** A real dev engine with the default `introspection.maxPageSize` (1000). Released by {@link releaseAll}. */
-export async function openRealEngine(): Promise<RealEngineHandle> {
-  const handle = await createRealEngine({ variant: "light", maxEntities: 64 });
+export async function openRealEngine(
+  options: Pick<CreateRealEngineOptions, "debug" | "logger"> = {},
+): Promise<RealEngineHandle> {
+  const handle = await createRealEngine({ variant: "light", maxEntities: 64, ...options });
   handles.push(handle);
   return handle;
 }
