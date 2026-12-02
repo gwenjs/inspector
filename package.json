@@ -60,6 +60,9 @@
   },
   "gwen": {
     "type": "plugin",
-    "provides": []
+    "provides": [],
+    "requires": {
+      "services": ["introspection"]
+    }
   }
 }

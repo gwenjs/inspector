@@ -16,6 +16,6 @@ It never imports `@gwenjs/core`.
 
 ## Surface
 
-`InspectorPlugin`; type `InspectorOptions`. The `./module` entry exports `default`.
+`InspectorPlugin`, `InspectorErrorCodes`, `GwenInspectorError`; types `InspectorOptions`, `InspectorErrorCode`. The `./module` entry exports `default`.
 
-The bodies are inert until the behaviour PRs land.
+`InspectorPlugin` requires the dev-only `introspection` service. It lists that service on `globalThis.__GWEN_INSPECTOR__` and removes it on teardown. The panel lands in a later PR.
