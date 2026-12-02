@@ -50,6 +50,7 @@
     "@gwenjs/plugin-conformance": "1.0.0-integration.20261202161107.g52cf782",
     "@gwenjs/schema": "1.0.0-integration.20261202161107.g52cf782",
     "@types/node": "^25.6.0",
+    "happy-dom": "^21.0.4",
     "oxfmt": "^0.36.0",
     "oxlint": "^1.51.0",
     "typescript": "^6.0.2",
