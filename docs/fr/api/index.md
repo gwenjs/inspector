@@ -16,7 +16,7 @@ Une valeur hors règle rejette avec `CORE:PLUGIN_OPTIONS_INVALID`, une anomalie 
 
 Quand un `document` existe, `setup` monte un panneau par moteur sous `document.body`, dans un shadow root ouvert. Le panneau démarre fermé avec un bouton de bascule toujours visible ; un clic l'ouvre ou le ferme. `open: true` le démarre ouvert. Un moteur sans DOM n'a pas de panneau.
 
-Ouvert, un minuteur de `pollMs` millisecondes lit `revisions()` et ne relit le moteur que si un compteur a bougé. Fermé, il ne lit rien. Le panneau est en lecture seule : il affiche du texte, aucun champ de saisie. Il liste les entités page par page (`pageSize`, précédent et suivant, `listed` sur `total`). Quand le moteur est en panne, il affiche une ligne faulted.
+Ouvert, un minuteur de `pollMs` millisecondes lit `revisions()` et ne relit le moteur que si un compteur a bougé. Fermé, il ne lit rien. Le panneau est en lecture seule : il affiche du texte, aucun champ de saisie. Il liste les entités page par page (`pageSize`, précédent et suivant, `listed` sur `total`), la pile de scènes, les systèmes de chaque phase avec leur durée (ou une ligne qui dit que la durée demande `debug: true`), les plugins, les services et le nombre d'écouteurs de chaque hook. Quand le moteur est en panne, il affiche une ligne faulted.
 
 Une lecture qui lève une erreur déclenche `INSPECTOR:READ_FAILED` : le panneau arrête le polling et montre l'échec. La structure du DOM n'est pas une API publique.
 

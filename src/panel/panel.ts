@@ -84,7 +84,7 @@ export function mountPanel(host: PanelHost): () => void {
       offset = Math.floor((page.listed - 1) / pageSize) * pageSize;
       page = source.entities({ offset, limit: pageSize });
     }
-    return { page, offset, pageSize };
+    return { snapshot: source.snapshot(), page, hooks: source.hooks(), offset, pageSize };
   };
 
   const tick = (force: boolean): void => {

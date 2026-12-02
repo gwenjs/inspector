@@ -16,7 +16,7 @@ A value outside its rule rejects with `CORE:PLUGIN_OPTIONS_INVALID`, one issue p
 
 When a `document` exists, `setup` mounts one panel per engine under `document.body`, in an open shadow root. The panel starts closed with one always-visible toggle button; a click opens or closes it. `open: true` starts it open. A headless engine gets no panel.
 
-While open, a timer of `pollMs` milliseconds reads `revisions()` and re-reads the engine only when a counter moved. Closed, it reads nothing. The panel is read-only: it renders text, no input. It lists the entities page by page (`pageSize`, previous and next, `listed` of `total`). When the engine is faulted it shows a faulted line.
+While open, a timer of `pollMs` milliseconds reads `revisions()` and re-reads the engine only when a counter moved. Closed, it reads nothing. The panel is read-only: it renders text, no input. It lists the entities page by page (`pageSize`, previous and next, `listed` of `total`), the scene stack, the systems of each phase with their timing (or a line that says timing needs `debug: true`), the plugins, the services and the hook listener counts. When the engine is faulted it shows a faulted line.
 
 A read that throws raises `INSPECTOR:READ_FAILED`: the panel stops polling and shows the failure. The DOM structure is not public API.
 

@@ -22,6 +22,6 @@ Correction : passez un `pageSize` au plus égal à la limite du moteur, ou augme
 
 ### INSPECTOR:READ_FAILED {#inspector-read-failed}
 
-Cause : le moteur a levé une erreur pendant la lecture de l'inspector. Le panneau le lève quand `revisions()` ou `entities()` lève une erreur : il arrête le polling, affiche une ligne `Read failed` et journalise l'erreur une fois par `engine.logger`.
+Cause : le moteur a levé une erreur pendant la lecture de l'inspector. Le panneau le lève quand `revisions()`, `snapshot()`, `entities()` ou `hooks()` lève une erreur : il arrête le polling, affiche une ligne `Read failed` et journalise l'erreur une fois par `engine.logger`.
 
 Correction : rechargez la page une fois la cause corrigée.
