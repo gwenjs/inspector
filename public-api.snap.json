@@ -1,0 +1,16 @@
+{
+  ".": {
+    "values": [
+      "InspectorPlugin"
+    ],
+    "types": [
+      "InspectorOptions"
+    ]
+  },
+  "./module": {
+    "values": [
+      "default"
+    ],
+    "types": []
+  }
+}
