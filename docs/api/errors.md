@@ -22,6 +22,6 @@ Fix: pass a `pageSize` of at most the engine limit, or raise the engine `introsp
 
 ### INSPECTOR:READ_FAILED {#inspector-read-failed}
 
-Cause: the engine threw while the inspector read it. This code is reserved: the panel that raises it is not released yet.
+Cause: the engine threw while the inspector read it. The panel raises it when `revisions()` or `entities()` throws: it stops polling, shows one `Read failed` line and logs the error once through `engine.logger`.
 
 Fix: reload the page once the cause is fixed.

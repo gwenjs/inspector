@@ -2,6 +2,7 @@ import { definePlugin } from "@gwenjs/kit/plugin";
 import { GWEN_INTROSPECTION_VERSION, type GwenConfigIssue } from "@gwenjs/schema";
 import { GwenInspectorError, InspectorErrorCodes } from "./errors.js";
 import { listSource } from "./handle.js";
+import { mountPanel } from "./panel/panel.js";
 import type { InspectorOptions } from "./types.js";
 
 const OWNER = "@gwenjs/inspector";
@@ -45,6 +46,7 @@ export const InspectorPlugin = definePlugin(
   { provides: [], options: { defaults: DEFAULTS, validate } },
   (options) => {
     let unlist: (() => void) | undefined;
+    let unmount: (() => void) | undefined;
     return {
       name: OWNER,
       requires: { services: ["introspection"] },
@@ -64,9 +66,21 @@ export const InspectorPlugin = definePlugin(
             { composable: "InspectorPlugin" },
           );
         }
+        if (typeof document !== "undefined") {
+          unmount = mountPanel({
+            source,
+            logger: engine.logger.child(OWNER),
+            doc: document,
+            open: options.open,
+            pageSize: options.pageSize,
+            pollMs: options.pollMs,
+          });
+        }
         unlist = listSource(source);
       },
       teardown() {
+        unmount?.();
+        unmount = undefined;
         unlist?.();
         unlist = undefined;
       },
