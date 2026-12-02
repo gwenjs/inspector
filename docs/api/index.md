@@ -12,6 +12,14 @@
 
 A value outside its rule rejects with `CORE:PLUGIN_OPTIONS_INVALID`, one issue per key. A `pageSize` above the engine limit rejects with `INSPECTOR:PAGE_SIZE_EXCEEDS_PROVIDER`. A contract version other than 1 rejects with `INSPECTOR:CONTRACT_VERSION_MISMATCH`.
 
+### Panel
+
+When a `document` exists, `setup` mounts one panel per engine under `document.body`, in an open shadow root. The panel starts closed with one always-visible toggle button; a click opens or closes it. `open: true` starts it open. A headless engine gets no panel.
+
+While open, a timer of `pollMs` milliseconds reads `revisions()` and re-reads the engine only when a counter moved. Closed, it reads nothing. The panel is read-only: it renders text, no input. It lists the entities page by page (`pageSize`, previous and next, `listed` of `total`). When the engine is faulted it shows a faulted line.
+
+A read that throws raises `INSPECTOR:READ_FAILED`: the panel stops polling and shows the failure. The DOM structure is not public API.
+
 After a good install, `globalThis.__GWEN_INSPECTOR__` is a frozen array with the `introspection` service of each engine. The plugin removes its entry on teardown. The property is deleted when the last engine goes.
 
 ## InspectorErrorCodes

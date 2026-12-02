@@ -12,6 +12,14 @@
 
 Une valeur hors règle rejette avec `CORE:PLUGIN_OPTIONS_INVALID`, une anomalie par clé. Un `pageSize` au-dessus de la limite du moteur rejette avec `INSPECTOR:PAGE_SIZE_EXCEEDS_PROVIDER`. Une version de contrat autre que 1 rejette avec `INSPECTOR:CONTRACT_VERSION_MISMATCH`.
 
+### Panneau
+
+Quand un `document` existe, `setup` monte un panneau par moteur sous `document.body`, dans un shadow root ouvert. Le panneau démarre fermé avec un bouton de bascule toujours visible ; un clic l'ouvre ou le ferme. `open: true` le démarre ouvert. Un moteur sans DOM n'a pas de panneau.
+
+Ouvert, un minuteur de `pollMs` millisecondes lit `revisions()` et ne relit le moteur que si un compteur a bougé. Fermé, il ne lit rien. Le panneau est en lecture seule : il affiche du texte, aucun champ de saisie. Il liste les entités page par page (`pageSize`, précédent et suivant, `listed` sur `total`). Quand le moteur est en panne, il affiche une ligne faulted.
+
+Une lecture qui lève une erreur déclenche `INSPECTOR:READ_FAILED` : le panneau arrête le polling et montre l'échec. La structure du DOM n'est pas une API publique.
+
 Après une installation réussie, `globalThis.__GWEN_INSPECTOR__` est un tableau gelé qui contient le service `introspection` de chaque moteur. Le plugin retire son entrée au teardown. La propriété est supprimée quand le dernier moteur s'arrête.
 
 ## InspectorErrorCodes
