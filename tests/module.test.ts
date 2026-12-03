@@ -38,6 +38,16 @@ describe("module", () => {
     expect(plugins[0]).not.toHaveProperty("setup");
   });
 
+  it("the declaration is devOnly", async () => {
+    const plugins = await runModule({});
+    expect(plugins[0]?.devOnly).toBe(true);
+  });
+
+  it("the declaration requires the introspection service", async () => {
+    const plugins = await runModule({});
+    expect(plugins[0]?.requires).toEqual({ services: ["introspection"] });
+  });
+
   it("the module passes its options to the declaration as data", async () => {
     const plugins = await runModule({ open: true, pageSize: 20, pollMs: 500 });
     expect(plugins[0]?.options).toEqual({ open: true, pageSize: 20, pollMs: 500 });
