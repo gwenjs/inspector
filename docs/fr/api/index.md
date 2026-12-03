@@ -22,6 +22,16 @@ Une lecture qui lève une erreur déclenche `INSPECTOR:READ_FAILED` : le panneau
 
 Après une installation réussie, `globalThis.__GWEN_INSPECTOR__` est un tableau gelé qui contient le service `introspection` de chaque moteur. Le plugin retire son entrée au teardown. La propriété est supprimée quand le dernier moteur s'arrête.
 
+## Module
+
+Listez le paquet dans `gwen.config.ts` pour installer le plugin en développement :
+
+```ts
+export default defineConfig({ mainScene: "main", modules: ["@gwenjs/inspector"] });
+```
+
+L'entrée `./module` déclare le plugin `devOnly` et `requires: { services: ["introspection"] }`. L'entrée générée n'installe un plugin `devOnly` que derrière `__GWEN_DEV__`, par un import dynamique. Un build de production ne contient aucun chunk du plugin.
+
 ## InspectorErrorCodes
 
 Les trois codes du paquet : `CONTRACT_VERSION_MISMATCH`, `PAGE_SIZE_EXCEEDS_PROVIDER` et `READ_FAILED`. Voir [Erreurs](/fr/api/errors).
