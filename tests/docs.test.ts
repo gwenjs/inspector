@@ -50,6 +50,19 @@ describe.each([
 });
 
 describe.each([
+  { lang: "en", api: "docs/api/index.md" },
+  { lang: "fr", api: "docs/fr/api/index.md" },
+])("module section ($lang)", ({ api }) => {
+  it("shows how to list the module and says it is dev only", () => {
+    const text = readText(api);
+    expect(text).toMatch(/^## Module$/m);
+    for (const name of ['modules: ["@gwenjs/inspector"]', "devOnly", "__GWEN_DEV__"]) {
+      expect(text, name).toContain(name);
+    }
+  });
+});
+
+describe.each([
   { lang: "en", page: "docs/api/errors.md" },
   { lang: "fr", page: "docs/fr/api/errors.md" },
 ])("errors page READ_FAILED ($lang)", ({ page }) => {
