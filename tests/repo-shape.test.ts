@@ -1,0 +1,110 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { isRecord, readJson, readText, root, section } from "./support/repo.js";
+
+const STACK_PIN = /^1\.0\.0-integration\.\d{14}\.g[0-9a-f]{7}$/;
+
+describe("repository shape", () => {
+  it("package.json exists and names @gwenjs/inspector under MPL-2.0 with LICENSE in files", () => {
+    const manifest = readJson("package.json");
+    expect(manifest.name).toBe("@gwenjs/inspector");
+    expect(manifest.license).toBe("MPL-2.0");
+    expect(manifest.files).toContain("LICENSE");
+  });
+
+  it("exports the root and ./module entries", () => {
+    const exportsField = readJson("package.json").exports;
+    expect(isRecord(exportsField) ? Object.keys(exportsField) : []).toEqual(
+      expect.arrayContaining([".", "./module"]),
+    );
+  });
+
+  it("devDependencies pin the stack packages to one exact version", () => {
+    const dev = section(readJson("package.json"), "devDependencies");
+    const stack = [
+      "@gwenjs/app",
+      "@gwenjs/core",
+      "@gwenjs/kit",
+      "@gwenjs/plugin-conformance",
+      "@gwenjs/schema",
+      "@gwenjs/vite",
+    ];
+    // Vitest 4 throws TypeError if toMatch receives undefined. A missing pin becomes the word, which fails the match.
+    for (const name of stack) {
+      const spec = dev[name] === undefined ? "undefined" : dev[name];
+      expect(spec, name).toMatch(STACK_PIN);
+    }
+    expect(new Set(stack.map((name) => dev[name])).size).toBe(1);
+  });
+
+  it("gwen manifest declares a plugin that provides nothing", () => {
+    const gwen = readJson("package.json").gwen;
+    expect(isRecord(gwen) ? gwen.type : undefined).toBe("plugin");
+    expect(isRecord(gwen) ? gwen.provides : undefined).toEqual([]);
+  });
+
+  it("LICENSE, README.md and oxlint.json exist", () => {
+    for (const file of ["LICENSE", "README.md", "oxlint.json"]) {
+      expect(existsSync(path.join(root, file)), file).toBe(true);
+    }
+  });
+
+  it("oxlint refuses @gwenjs/core, renderer-core and camera-core imports in src", () => {
+    const config = JSON.stringify(readJson("oxlint.json"));
+    expect(config).toContain("no-restricted-imports");
+    for (const name of ["@gwenjs/core", "@gwenjs/renderer-core", "@gwenjs/camera-core"]) {
+      expect(config, name).toContain(name);
+    }
+  });
+
+  it("CI runs on every pull request, and the conformance workflow is called", () => {
+    const ci = readText(".github/workflows/ci.yml");
+    expect(ci).toMatch(/^\s*pull_request:\s*$/m);
+    expect(ci).not.toMatch(/pull_request:\s*\n\s*branches:/);
+    expect(ci).toContain("gwenjs/gwen/.github/workflows/plugin-conformance.yml@");
+  });
+
+  it("vitest.config.ts defines __GWEN_DEV__ and aliases nothing", () => {
+    const config = readText("vitest.config.ts");
+    expect(config).toContain("__GWEN_DEV__");
+    expect(config).not.toMatch(/alias/);
+  });
+
+  it("release-please manages the root package", () => {
+    const config = readJson("release-please-config.json");
+    const packages = isRecord(config.packages) ? config.packages : {};
+    const rootPackage = packages["."];
+    expect(isRecord(rootPackage) ? rootPackage["package-name"] : undefined).toBe(
+      "@gwenjs/inspector",
+    );
+  });
+
+  it("the VitePress base is /inspector/", () => {
+    expect(readText("docs/.vitepress/config.ts")).toContain('base: "/inspector/"');
+  });
+
+  // These three tests read the workflow text. They do not prove the GitHub run.
+  it("the docs workflow installs without the @gwenjs stack pins", () => {
+    const docs = readText(".github/workflows/deploy-docs.yml");
+    const install = "pnpm install --no-frozen-lockfile --ignore-scripts";
+    expect(docs).not.toContain("setup-node-pnpm");
+    expect(docs).toContain('startswith("@gwenjs/")');
+    expect(docs).toContain(install);
+    expect(docs.indexOf('startswith("@gwenjs/")')).toBeLessThan(docs.indexOf(install));
+    expect(docs.indexOf(install)).toBeLessThan(docs.indexOf("pnpm docs:build"));
+  });
+
+  it("the docs workflow builds on pull requests to main and deploys only off them", () => {
+    const docs = readText(".github/workflows/deploy-docs.yml");
+    expect(docs).toMatch(/pull_request:\s*\n\s*branches:\s*\[main\]/);
+    expect(docs).toContain("if: github.event_name != 'pull_request'");
+  });
+
+  it("the docs workflow keeps pull request runs out of the pages concurrency group", () => {
+    const docs = readText(".github/workflows/deploy-docs.yml");
+    expect(docs).toContain(
+      "group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.number) || 'pages' }}",
+    );
+  });
+});

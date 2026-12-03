@@ -1,0 +1,19 @@
+{
+  ".": {
+    "values": [
+      "GwenInspectorError",
+      "InspectorErrorCodes",
+      "InspectorPlugin"
+    ],
+    "types": [
+      "InspectorErrorCode",
+      "InspectorOptions"
+    ]
+  },
+  "./module": {
+    "values": [
+      "default"
+    ],
+    "types": []
+  }
+}

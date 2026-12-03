@@ -1,0 +1,71 @@
+{
+  "name": "@gwenjs/inspector",
+  "version": "0.0.0",
+  "description": "Read-only dev-time inspector for the GWEN game framework",
+  "license": "MPL-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gwenjs/inspector"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./module": {
+      "types": "./dist/module.d.ts",
+      "import": "./dist/module.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "tsc --noEmit -p tsconfig.test.json && vite build",
+    "test": "vitest run",
+    "test:wasm": "vitest run --config vitest.wasm.config.ts --passWithNoTests",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "lint": "oxlint --config oxlint.json src tests",
+    "lint:fix": "oxlint --config oxlint.json --fix src tests",
+    "format": "oxfmt src tests",
+    "format:check": "oxfmt --check src tests",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "peerDependencies": {
+    "@gwenjs/kit": "^1.0.0-alpha.0",
+    "@gwenjs/schema": "^0.1.1"
+  },
+  "devDependencies": {
+    "@gwenjs/app": "1.0.0-integration.20261202194056.g2134c62",
+    "@gwenjs/core": "1.0.0-integration.20261202194056.g2134c62",
+    "@gwenjs/kit": "1.0.0-integration.20261202194056.g2134c62",
+    "@gwenjs/plugin-conformance": "1.0.0-integration.20261202194056.g2134c62",
+    "@gwenjs/schema": "1.0.0-integration.20261202194056.g2134c62",
+    "@gwenjs/vite": "1.0.0-integration.20261202194056.g2134c62",
+    "@types/node": "^25.6.0",
+    "happy-dom": "^21.0.4",
+    "oxfmt": "^0.36.0",
+    "oxlint": "^1.51.0",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.3",
+    "vite-plugin-dts": "^4.5.4",
+    "vitepress": "^1.6.4",
+    "vitest": "^4.1.2"
+  },
+  "gwen": {
+    "type": "plugin",
+    "provides": [],
+    "requires": {
+      "services": ["introspection"]
+    }
+  }
+}
