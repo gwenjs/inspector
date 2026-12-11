@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { defineComponent, Types, type GwenEngine } from "@gwenjs/core";
-import type { GwenIntrospectionEntity, GwenLogEntry } from "@gwenjs/schema";
+import { defineComponent, type GwenEngine } from "#gwen/core";
+import { Types, type GwenIntrospectionEntity, type GwenLogEntry } from "@gwenjs/schema";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { InspectorPlugin } from "../src/index.js";
 import { consoleHandle, openRealEngine, releaseAll } from "./support/engines.js";

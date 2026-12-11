@@ -1,4 +1,4 @@
-import type { GwenEngine } from "@gwenjs/core";
+import type { GwenEngine } from "#gwen/core";
 import type { GwenErrorPayload, GwenIntrospection } from "@gwenjs/schema";
 import { afterEach, describe, expect, it } from "vitest";
 import { InspectorPlugin } from "../src/index.js";

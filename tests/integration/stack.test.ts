@@ -1,4 +1,5 @@
-import { defineComponent, Types, type EntityId, type GwenEngine } from "@gwenjs/core";
+import { defineComponent, type GwenEngine } from "#gwen/core";
+import { Types, type EntityId } from "@gwenjs/schema";
 import { afterEach, describe, expect, it } from "vitest";
 import { InspectorPlugin } from "../../src/index.js";
 import { consoleHandle, openRealEngine, releaseAll } from "../support/engines.js";
