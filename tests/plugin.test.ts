@@ -1,5 +1,9 @@
 import type { GwenEngine } from "#gwen/core";
-import type { GwenErrorPayload, GwenIntrospection } from "@gwenjs/schema";
+import {
+  GWEN_INTROSPECTION_VERSION,
+  type GwenErrorPayload,
+  type GwenIntrospection,
+} from "@gwenjs/schema";
 import { afterEach, describe, expect, it } from "vitest";
 import { InspectorPlugin } from "../src/index.js";
 import {
@@ -25,17 +29,22 @@ function fromJson(text: string): Parameters<typeof InspectorPlugin>[0] {
 }
 
 describe.runIf(__GWEN_DEV__)("InspectorPlugin", () => {
-  it("a version 2 source rejects with INSPECTOR:CONTRACT_VERSION_MISMATCH naming both versions", async () => {
+  it("a source of another contract version rejects with INSPECTOR:CONTRACT_VERSION_MISMATCH naming both versions", async () => {
+    // The inspector reads GWEN_INTROSPECTION_VERSION of the schema it is built with (2 since gwenjs/gwen#289);
+    // a source one version ahead stands for an engine this build does not read.
+    const foreign = GWEN_INTROSPECTION_VERSION + 1;
     const { engine } = await openRealEngine();
     const real = serviceOf(engine);
-    engine.provide("introspection", { ...real, version: 2 });
+    engine.provide("introspection", { ...real, version: foreign });
     const events: GwenErrorPayload[] = [];
     engine.errors.on((event) => events.push(event));
     await expect(engine.use(InspectorPlugin())).rejects.toMatchObject({
       code: "INSPECTOR:CONTRACT_VERSION_MISMATCH",
-      message: expect.stringContaining("version 2"),
+      message: expect.stringContaining(`version ${String(foreign)}`),
     });
-    await expect(engine.use(InspectorPlugin())).rejects.toThrow(/version 1/);
+    await expect(engine.use(InspectorPlugin())).rejects.toThrow(
+      `version ${String(GWEN_INTROSPECTION_VERSION)}`,
+    );
     expect(events.map((event) => event.code)).toContain("CORE:PLUGIN_SETUP_ERROR");
     expect(consoleHandle()).toBeUndefined();
   });
