@@ -4,8 +4,8 @@ import inspectorModule from "../src/module.js";
 
 /** A kit that records the plugin declarations and ignores every other call. */
 function recordingKit(recorded: PluginDeclaration[]): GwenKit {
-  return {
-    addPlugin: (declaration) => {
+  const kit = {
+    addPlugin: (declaration: PluginDeclaration) => {
       recorded.push(declaration);
     },
     addAutoImports() {},
@@ -14,7 +14,9 @@ function recordingKit(recorded: PluginDeclaration[]): GwenKit {
     extendViteConfig() {},
     hook() {},
     options: {},
+    useFeature(): void {},
   };
+  return kit;
 }
 
 async function runModule(options: Parameters<typeof inspectorModule.setup>[0]) {
