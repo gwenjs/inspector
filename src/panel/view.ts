@@ -2,6 +2,7 @@ import type {
   GwenIntrospectionEntityPage,
   GwenIntrospectionHookCount,
   GwenIntrospectionSnapshot,
+  SceneStackEntry,
 } from "@gwenjs/schema";
 import { el } from "./dom.js";
 import { formatValue } from "./format.js";
@@ -13,6 +14,27 @@ export interface Reading {
   readonly hooks: readonly GwenIntrospectionHookCount[];
   readonly offset: number;
   readonly pageSize: number;
+  /** The time facet at read time. Absent when the engine has none. */
+  readonly time?: TimeReading | undefined;
+  /** The scene stack. Absent without the `scenes` service. */
+  readonly stack?: StackReading | undefined;
+}
+
+/** What the panel shows of the `scenes` service (`GwenSceneNavigator`). */
+export interface StackReading {
+  /** Base scene then open overlays, bottom first, with kind and state. */
+  readonly entries: readonly SceneStackEntry[];
+  /** The scenes `back()` can return to, oldest first; the last one is the current scene. */
+  readonly history: readonly string[];
+  /** The scenes that sleep (`keepAlive`), oldest first. */
+  readonly sleeping: readonly string[];
+}
+
+/** What the panel shows of `engine.time`. */
+export interface TimeReading {
+  readonly held: boolean;
+  readonly reasons: readonly string[];
+  readonly timeScale: number;
 }
 
 function section(
@@ -70,9 +92,30 @@ function entities(doc: Document, reading: Reading): HTMLElement {
   );
 }
 
-function scene(doc: Document, snapshot: GwenIntrospectionSnapshot): HTMLElement {
-  const top = snapshot.scenes.length - 1;
-  const rows = snapshot.scenes.map((name, index) => [index === top ? `${name} (active)` : name]);
+function time(doc: Document, reading: TimeReading): HTMLElement {
+  const held = reading.held
+    ? `Simulation held: ${reading.reasons.length === 0 ? "no reason given" : reading.reasons.join(", ")}`
+    : "Simulation running";
+  return section(doc, "time", "Time", list(doc, [[held], [`timeScale ${reading.timeScale}`]], ""));
+}
+
+function scene(doc: Document, reading: Reading): HTMLElement {
+  const stack = reading.stack;
+  let rows: string[][];
+  if (stack === undefined) {
+    const top = reading.snapshot.scenes.length - 1;
+    rows = reading.snapshot.scenes.map((name, index) => [
+      index === top ? `${name} (active)` : name,
+    ]);
+  } else {
+    rows = [
+      ...stack.history.slice(0, -1).map((name) => [`${name} (history)`]),
+      ...stack.entries.map((e) => [
+        `${e.name} (${e.kind === "scene" ? e.state : `${e.state}, ${e.kind}`})`,
+      ]),
+      ...stack.sleeping.map((name) => [`${name} (asleep)`]),
+    ];
+  }
   return section(doc, "scene", "Scene", list(doc, rows, "No scene."));
 }
 
@@ -128,7 +171,8 @@ function hooks(doc: Document, reading: Reading): HTMLElement {
 export function renderSections(doc: Document, reading: Reading): HTMLElement[] {
   return [
     entities(doc, reading),
-    scene(doc, reading.snapshot),
+    ...(reading.time === undefined ? [] : [time(doc, reading.time)]),
+    scene(doc, reading),
     systems(doc, reading.snapshot),
     plugins(doc, reading.snapshot),
     services(doc, reading.snapshot),
