@@ -74,6 +74,8 @@ export const InspectorPlugin = definePlugin(
             open: options.open,
             pageSize: options.pageSize,
             pollMs: options.pollMs,
+            time: engine.time,
+            scenes: () => engine.tryInject("scenes"),
           });
         }
         unlist = listSource(source);
