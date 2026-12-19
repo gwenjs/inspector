@@ -12,6 +12,8 @@ const INSPECTOR_STRINGS = [
   "data-gwen-inspector",
   "Timing needs debug: true.",
   "__GWEN_INSPECTOR__",
+  "Simulation held: ",
+  "Simulation running",
 ];
 
 afterAll(cleanBuilds);
