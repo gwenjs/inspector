@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { defineComponent, Types, type GwenEngine } from "@gwenjs/core";
-import type { GwenIntrospectionEntity, GwenLogEntry } from "@gwenjs/schema";
+import { defineComponent, type GwenEngine } from "#gwen/core";
+import { Types, type GwenLogEntry } from "@gwenjs/schema";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { InspectorPlugin } from "../src/index.js";
 import { consoleHandle, openRealEngine, releaseAll } from "./support/engines.js";
@@ -253,8 +253,10 @@ describe.runIf(__GWEN_DEV__)("panel", () => {
 
   it("no input, textarea or contenteditable is rendered and markup in a value stays text", async () => {
     const { engine } = await openRealEngine();
-    const entity: GwenIntrospectionEntity = {
+    // No annotation: the literal also type-checks against the version 1 schema, which has no `dormant`.
+    const entity = {
       id: engine.createEntity(),
+      dormant: false,
       components: [{ name: "Note", typeId: 1, values: { text: "<img src=x onerror=alert(1)>" } }],
     };
     observe(engine, { entities: () => pageWith({ total: 1, listed: 1, items: [entity] }) });
@@ -267,8 +269,10 @@ describe.runIf(__GWEN_DEV__)("panel", () => {
 
   it("arrays and objects as text, a bigint inside, cut at three levels", async () => {
     const { engine } = await openRealEngine();
-    const entity: GwenIntrospectionEntity = {
+    // No annotation: the literal also type-checks against the version 1 schema, which has no `dormant`.
+    const entity = {
       id: engine.createEntity(),
+      dormant: false,
       components: [
         {
           name: "Deep",

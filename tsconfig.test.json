@@ -3,7 +3,8 @@
   "compilerOptions": {
     "noEmit": true,
     "rootDir": ".",
-    "types": ["node"]
+    "types": ["node", "@gwenjs/vite/virtual"],
+    "paths": { "@gwenjs/inspector/module": ["./src/module.ts"] }
   },
   "include": ["src", "tests", "vitest.config.ts", "vitest.wasm.config.ts", "vite.config.ts"]
 }

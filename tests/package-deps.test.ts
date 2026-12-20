@@ -7,6 +7,8 @@ import { readJson, root, section, sources } from "./support/repo.js";
 const CORE_RANGE = "^1.0.0-alpha.0";
 const SCHEMA_RANGE = "^0.1.1";
 const ALLOWED = ["@gwenjs/kit", "@gwenjs/schema"];
+/** The two test-only entries of the core. Every other core import goes through `#gwen/<x>` or the schema. */
+const CORE_TEST_ONLY = ["@gwenjs/core/testing", "@gwenjs/core/node"];
 
 /** Module specifiers of the import, export-from and dynamic import forms of one file. */
 function specifiers(file: string): string[] {
@@ -64,5 +66,17 @@ describe("package dependencies", () => {
     const external = [...packages].filter((name) => !name.startsWith(".")).sort();
     expect(external).toContain("@gwenjs/kit");
     expect(external.filter((name) => !ALLOWED.includes(name))).toEqual([]);
+  });
+
+  it("src and tests import the core only through #gwen entries, the schema, core/testing and core/node", () => {
+    const offenders = ["src", "tests"].flatMap((dir) =>
+      sources(path.join(root, dir)).flatMap((file) =>
+        specifiers(file)
+          .filter((specifier) => packageOf(specifier) === "@gwenjs/core")
+          .filter((specifier) => !(dir === "tests" && CORE_TEST_ONLY.includes(specifier)))
+          .map((specifier) => `${path.relative(root, file)}: ${specifier}`),
+      ),
+    );
+    expect(offenders).toEqual([]);
   });
 });

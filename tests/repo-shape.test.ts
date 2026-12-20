@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import vitestConfig from "../vitest.config.js";
 import { isRecord, readJson, readText, root, section } from "./support/repo.js";
 
 const STACK_PIN = /^1\.0\.0-integration\.\d{14}\.g[0-9a-f]{7}$/;
@@ -65,10 +66,29 @@ describe("repository shape", () => {
     expect(ci).toContain("gwenjs/gwen/.github/workflows/plugin-conformance.yml@");
   });
 
-  it("vitest.config.ts defines __GWEN_DEV__ and aliases nothing", () => {
-    const config = readText("vitest.config.ts");
-    expect(config).toContain("__GWEN_DEV__");
-    expect(config).not.toMatch(/alias/);
+  it("vitest.config.ts defines __GWEN_DEV__", () => {
+    expect(readText("vitest.config.ts")).toContain("__GWEN_DEV__");
+  });
+
+  it("each vitest project resolves the #gwen entries to the core modules", () => {
+    const projects = vitestConfig.test?.projects ?? [];
+    expect(projects).toHaveLength(2);
+    for (const project of projects) {
+      const resolve = isRecord(project) && isRecord(project.resolve) ? project.resolve : {};
+      const rows = Array.isArray(resolve.alias) ? resolve.alias.filter(isRecord) : [];
+      const target = (id: string): unknown =>
+        rows.find((row) => row.find instanceof RegExp && row.find.test(id))?.replacement;
+      expect(target("#gwen/core")).toBe("@gwenjs/core");
+      expect(target("#gwen/scene")).toBe("@gwenjs/core/scene");
+    }
+  });
+
+  it("the editor types of the #gwen entries come from @gwenjs/vite/virtual", () => {
+    for (const file of ["tsconfig.json", "tsconfig.test.json"]) {
+      const options = readJson(file).compilerOptions;
+      const types = isRecord(options) && Array.isArray(options.types) ? options.types : [];
+      expect(types, file).toContain("@gwenjs/vite/virtual");
+    }
   });
 
   it("release-please manages the root package", () => {

@@ -16,7 +16,7 @@ A value outside its rule rejects with `CORE:PLUGIN_OPTIONS_INVALID`, one issue p
 
 When a `document` exists, `setup` mounts one panel per engine under `document.body`, in an open shadow root. The panel starts closed with one always-visible toggle button; a click opens or closes it. `open: true` starts it open. A headless engine gets no panel.
 
-While open, a timer of `pollMs` milliseconds reads `revisions()` and re-reads the engine only when a counter moved. Closed, it reads nothing. The panel is read-only: it renders text, no input. It lists the entities page by page (`pageSize`, previous and next, `listed` of `total`), the scene stack, the systems of each phase with their timing (or a line that says timing needs `debug: true`), the plugins, the services and the hook listener counts. When the engine is faulted it shows a faulted line.
+While open, a timer of `pollMs` milliseconds reads `revisions()`, `engine.time` and the `scenes` service, and re-reads the engine only when one of them moved: a hold, a `timeScale` change or a navigation shows with no frame. Closed, it reads nothing. The panel is read-only: it renders text, no input. It lists the entities page by page (`pageSize`, previous and next, `listed` of `total`), the time (`Simulation held:` and every hold reason, or `Simulation running`, then `timeScale`), the scene stack (history, each live scene with its state and overlay kind, such as `Pause (active, modal)`, and each sleeping `keepAlive` scene by name; the introspection list when there is no `scenes` service), the systems of each phase with their timing (or a line that says timing needs `debug: true`), the plugins, the services and the hook listener counts. When the engine is faulted it shows a faulted line.
 
 A read that throws raises `INSPECTOR:READ_FAILED`: the panel stops polling and shows the failure. The DOM structure is not public API.
 
@@ -24,10 +24,13 @@ After a good install, `globalThis.__GWEN_INSPECTOR__` is a frozen array with the
 
 ## Module
 
-List the package in `gwen.config.ts` to install the plugin in development:
+Import the module and call it in `modules` of `gwen.config.ts` to install the plugin in development. The call takes the `InspectorOptions`:
 
 ```ts
-export default defineConfig({ mainScene: "main", modules: ["@gwenjs/inspector"] });
+import { defineConfig } from "@gwenjs/app";
+import inspector from "@gwenjs/inspector/module";
+
+export default defineConfig({ mainScene: "main", modules: [inspector({ open: true })] });
 ```
 
 The `./module` entry declares the plugin `devOnly` and `requires: { services: ["introspection"] }`. The generated entry installs a `devOnly` plugin only behind `__GWEN_DEV__`, through a dynamic import. A production build holds no chunk of the plugin.
