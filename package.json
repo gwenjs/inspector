@@ -1,6 +1,6 @@
 {
   "name": "@gwenjs/inspector",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Read-only dev-time inspector for the GWEN game framework",
   "license": "MPL-2.0",
   "repository": {
@@ -65,7 +65,9 @@
     "type": "plugin",
     "provides": [],
     "requires": {
-      "services": ["introspection"]
+      "services": [
+        "introspection"
+      ]
     }
   }
 }
