@@ -80,7 +80,7 @@ function reachableKeys(entry: string): string[] {
 }
 
 describe("dist declarations", () => {
-  it("the inspector config key is declared in a file reachable from each entry of dist", () => {
+  it("no file reachable from an entry of dist augments GwenModuleOptions: the options are the module call", () => {
     const entries = ["index.d.ts", "module.d.ts"].map((name) => path.join(dist, name));
     for (const entry of entries) {
       expect(existsSync(entry), `${path.relative(root, entry)} exists (run pnpm build first)`).toBe(
@@ -88,7 +88,7 @@ describe("dist declarations", () => {
       );
     }
     for (const entry of entries) {
-      expect(reachableKeys(entry), path.relative(root, entry)).toContain("inspector");
+      expect(reachableKeys(entry), path.relative(root, entry)).toEqual([]);
     }
   });
 });

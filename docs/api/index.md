@@ -24,10 +24,13 @@ After a good install, `globalThis.__GWEN_INSPECTOR__` is a frozen array with the
 
 ## Module
 
-List the package in `gwen.config.ts` to install the plugin in development:
+Import the module and call it in `modules` of `gwen.config.ts` to install the plugin in development. The call takes the `InspectorOptions`:
 
 ```ts
-export default defineConfig({ mainScene: "main", modules: ["@gwenjs/inspector"] });
+import { defineConfig } from "@gwenjs/app";
+import inspector from "@gwenjs/inspector/module";
+
+export default defineConfig({ mainScene: "main", modules: [inspector({ open: true })] });
 ```
 
 The `./module` entry declares the plugin `devOnly` and `requires: { services: ["introspection"] }`. The generated entry installs a `devOnly` plugin only behind `__GWEN_DEV__`, through a dynamic import. A production build holds no chunk of the plugin.
