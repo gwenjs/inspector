@@ -53,10 +53,15 @@ describe.each([
   { lang: "en", api: "docs/api/index.md" },
   { lang: "fr", api: "docs/fr/api/index.md" },
 ])("module section ($lang)", ({ api }) => {
-  it("shows how to list the module and says it is dev only", () => {
+  it("shows how to import and call the module and says it is dev only", () => {
     const text = readText(api);
     expect(text).toMatch(/^## Module$/m);
-    for (const name of ['modules: ["@gwenjs/inspector"]', "devOnly", "__GWEN_DEV__"]) {
+    for (const name of [
+      'import inspector from "@gwenjs/inspector/module"',
+      "modules: [inspector(",
+      "devOnly",
+      "__GWEN_DEV__",
+    ]) {
       expect(text, name).toContain(name);
     }
   });

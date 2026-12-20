@@ -24,10 +24,13 @@ Après une installation réussie, `globalThis.__GWEN_INSPECTOR__` est un tableau
 
 ## Module
 
-Listez le paquet dans `gwen.config.ts` pour installer le plugin en développement :
+Importez le module et appelez-le dans `modules` de `gwen.config.ts` pour installer le plugin en développement. L'appel prend les `InspectorOptions` :
 
 ```ts
-export default defineConfig({ mainScene: "main", modules: ["@gwenjs/inspector"] });
+import { defineConfig } from "@gwenjs/app";
+import inspector from "@gwenjs/inspector/module";
+
+export default defineConfig({ mainScene: "main", modules: [inspector({ open: true })] });
 ```
 
 L'entrée `./module` déclare le plugin `devOnly` et `requires: { services: ["introspection"] }`. L'entrée générée n'installe un plugin `devOnly` que derrière `__GWEN_DEV__`, par un import dynamique. Un build de production ne contient aucun chunk du plugin.
