@@ -16,6 +16,14 @@ const INSPECTOR_STRINGS = [
   "Simulation running",
 ];
 
+/** The inspector strings of each chunk that holds one, the fewest first. */
+function holdersOf(chunks: Record<string, string>): string[][] {
+  return Object.values(chunks)
+    .map((text) => INSPECTOR_STRINGS.filter((marker) => text.includes(marker)))
+    .filter((held) => held.length > 0)
+    .sort((a, b) => a.length - b.length);
+}
+
 afterAll(cleanBuilds);
 
 describe("build of an app that lists @gwenjs/inspector", () => {
@@ -32,8 +40,9 @@ describe("build of an app that lists @gwenjs/inspector", () => {
 
   it("a development build of the same app holds the inspector in a chunk of its own", async () => {
     const chunks = await chunksOf("development");
-    expect(Object.keys(chunks)).toHaveLength(2);
-    const text = Object.values(chunks).join("\n");
-    expect(INSPECTOR_STRINGS.filter((marker) => !text.includes(marker))).toEqual([]);
+    expect(Object.keys(chunks).length).toBeGreaterThan(1);
+    // The chunks are not counted: a dev build of the framework has some of its own. The main one
+    // names the export it imports on demand, and nothing else of the inspector.
+    expect(holdersOf(chunks)).toEqual([["InspectorPlugin"], INSPECTOR_STRINGS]);
   });
 });
