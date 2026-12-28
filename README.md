@@ -9,7 +9,7 @@ Read-only dev-time inspector for the GWEN game framework.
 | Package | Range |
 |---|---|
 | `@gwenjs/kit` | `^1.0.0-alpha.0` |
-| `@gwenjs/schema` | `^0.1.1` |
+| `@gwenjs/schema` | `^1.0.0-alpha.0` |
 
 The plugin reads the engine only through the `introspection` service declared in `@gwenjs/schema`.
 It never imports `@gwenjs/core`.

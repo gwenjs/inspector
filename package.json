@@ -42,7 +42,7 @@
   },
   "peerDependencies": {
     "@gwenjs/kit": "^1.0.0-alpha.0",
-    "@gwenjs/schema": "^0.1.1"
+    "@gwenjs/schema": "^1.0.0-alpha.0"
   },
   "devDependencies": {
     "@gwenjs/app": "1.0.0-integration.20261211070257.g5b80f9b",
