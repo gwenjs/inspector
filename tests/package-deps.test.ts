@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { readJson, root, section, sources } from "./support/repo.js";
 
 const CORE_RANGE = "^1.0.0-alpha.0";
-const SCHEMA_RANGE = "^0.1.1";
+const SCHEMA_RANGE = "^1.0.0-alpha.0";
 const ALLOWED = ["@gwenjs/kit", "@gwenjs/schema"];
 /** The two test-only entries of the core. Every other core import goes through `#gwen/<x>` or the schema. */
 const CORE_TEST_ONLY = ["@gwenjs/core/testing", "@gwenjs/core/node"];
