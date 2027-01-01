@@ -22,9 +22,7 @@ jobs:
 
   conformance:
     name: conformance
-    uses: gwenjs/gwen/.github/workflows/plugin-conformance.yml@2364-registry-entry
-    with:
-      gwen-ref: 2364-registry-entry
+    uses: gwenjs/gwen/.github/workflows/plugin-conformance.yml@v1-alpha
 
   ci-status:
     name: CI Status
