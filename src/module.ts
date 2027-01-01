@@ -11,7 +11,7 @@ export default defineGwenModule<InspectorOptions>({
       export: "InspectorPlugin",
       name: "@gwenjs/inspector",
       provides: [],
-      requires: { services: ["introspection"] },
+      requires: { services: ["introspection"], optional: ["screenService"] },
       devOnly: true,
       options,
     });

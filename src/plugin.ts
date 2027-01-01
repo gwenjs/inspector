@@ -49,7 +49,7 @@ export const InspectorPlugin = definePlugin(
     let unmount: (() => void) | undefined;
     return {
       name: OWNER,
-      requires: { services: ["introspection"] },
+      requires: { services: ["introspection"], optional: ["screenService"] },
       setup(engine) {
         const source = engine.inject("introspection");
         if (source.version !== GWEN_INTROSPECTION_VERSION) {
