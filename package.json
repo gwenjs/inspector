@@ -65,7 +65,8 @@
     "type": "plugin",
     "provides": [],
     "requires": {
-      "services": ["introspection"]
+      "services": ["introspection"],
+      "optional": ["screenService"]
     }
   }
 }
