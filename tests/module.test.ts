@@ -47,7 +47,7 @@ describe("module", () => {
 
   it("the declaration requires the introspection service", async () => {
     const plugins = await runModule({});
-    expect(plugins[0]?.requires).toEqual({ services: ["introspection"] });
+    expect(plugins[0]?.requires).toEqual({ services: ["introspection"], optional: ["screenService"] });
   });
 
   it("the module passes its options to the declaration as data", async () => {
